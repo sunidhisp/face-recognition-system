@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>FaceVision</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+</head>
+
+
+<body>
+
+    <!-- ============================= -->
+    <!-- HEADER                        -->
+    <!-- ============================= -->
+
+    <header class="header">
+
+        <div class="logo">
+            FaceVision
+        </div>
+
+        <div class="subtitle">
+            Face Recognition & Analysis
+        </div>
+
+    </header>
+
+    <div class="navigation-buttons">
+    <a href="/">Face Detection</a>
+
+    <a href="/register">Register Face</a>
+
+    <a href="/recognize">Face Recognition</a>
+    <a href="http://127.0.0.1:5000/live">Live Recognition</a>
+    <a href="http://127.0.0.1:5000/features">Facial Features</a>
+</div>
+
+
+    <!-- ============================= -->
+    <!-- MAIN CONTENT                  -->
+    <!-- ============================= -->
+
+    <main class="container">
+
+
+        <!-- ========================= -->
+        <!-- HERO                       -->
+        <!-- ========================= -->
+
+        <section class="hero">
+
+            <h1>
+                Face Detection
+            </h1>
+
+            <p>
+                Upload an image to detect and analyze faces using OpenCV.
+            </p>
+
+        </section>
+
+
+
+        <!-- ========================= -->
+        <!-- UPLOAD CARD                -->
+        <!-- ========================= -->
+
+        <section class="upload-card">
+
+            <form
+                id="uploadForm"
+                enctype="multipart/form-data"
+            >
+
+                <div class="upload-area">
+
+                    <input
+                        type="file"
+                        id="imageInput"
+                        name="image"
+                        accept="image/png,image/jpeg"
+                        required
+                    >
+
+
+                    <label for="imageInput">
+
+                        <div class="upload-icon">
+                            📷
+                        </div>
+
+
+                        <h3>
+                            Upload an image
+                        </h3>
+
+
+                        <p>
+                            JPG, JPEG or PNG
+                        </p>
+
+                    </label>
+
+                </div>
+
+
+                <!-- Selected file name -->
+
+                <div
+                    id="selectedFile"
+                    class="selected-file"
+                >
+                </div>
+
+
+                <button
+                    type="submit"
+                    id="detectButton"
+                >
+                    Detect Faces
+                </button>
+
+            </form>
+
+        </section>
+
+
+
+        <!-- ========================= -->
+        <!-- LOADING MESSAGE            -->
+        <!-- ========================= -->
+
+        <div
+            id="loading"
+            class="loading"
+            style="display: none;"
+        >
+
+            <div class="spinner"></div>
+
+            <p>
+                Analyzing image...
+            </p>
+
+        </div>
+
+
+
+        <!-- ========================= -->
+        <!-- RESULTS                    -->
+        <!-- ========================= -->
+
+        <section
+            class="result-section"
+            id="resultSection"
+            style="display: none;"
+        >
+
+
+            <!-- ===================== -->
+            <!-- RESULT IMAGE           -->
+            <!-- ===================== -->
+
+            <div class="result-image-container">
+
+                <h2>
+                    Detection Result
+                </h2>
+
+
+                <div class="image-wrapper">
+
+                    <img
+                        id="resultImage"
+                        src=""
+                        alt="Face detection result"
+                    >
+
+                </div>
+
+
+                <div class="image-info">
+
+                    <span id="imageDimensions">
+                        -
+                    </span>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- ===================== -->
+            <!-- DETECTION REPORT       -->
+            <!-- ===================== -->
+
+            <div class="report-card">
+
+                <h2>
+                    Detection Report
+                </h2>
+
+
+
+                <!-- FACE COUNT -->
+
+                <div class="stat">
+
+                    <span>
+                        Faces detected
+                    </span>
+
+                    <strong id="faceCount">
+                        0
+                    </strong>
+
+                </div>
+
+
+
+                <!-- IMAGE WIDTH -->
+
+                <div class="stat">
+
+                    <span>
+                        Image width
+                    </span>
+
+                    <strong id="imageWidth">
+                        -
+                    </strong>
+
+                </div>
+
+
+
+                <!-- IMAGE HEIGHT -->
+
+                <div class="stat">
+
+                    <span>
+                        Image height
+                    </span>
+
+                    <strong id="imageHeight">
+                        -
+                    </strong>
+
+                </div>
+
+
+
+                <!-- ===================== -->
+                <!-- DETECTED FACES        -->
+                <!-- ===================== -->
+
+                <div class="faces-list">
+
+                    <h3>
+                        Detected Faces
+                    </h3>
+
+
+                    <div id="facesList">
+
+                        <!-- Face information
+                             will be inserted here -->
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- ===================== -->
+                <!-- IMAGE QUALITY         -->
+                <!-- ===================== -->
+
+                <div class="quality-section">
+
+                    <h3>
+                        Image Quality
+                    </h3>
+
+
+
+                    <!-- SHARPNESS -->
+
+                    <div class="quality-item">
+
+                        <div class="quality-header">
+
+                            <span>
+                                Sharpness Score
+                            </span>
+
+                            <strong id="sharpness">
+                                -
+                            </strong>
+
+                        </div>
+
+
+                        <div class="progress-bar">
+
+                            <div
+                                class="progress-fill"
+                                id="sharpnessBar"
+                            >
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <!-- BRIGHTNESS -->
+
+                    <div class="quality-item">
+
+                        <div class="quality-header">
+
+                            <span>
+                                Brightness Score
+                            </span>
+
+                            <strong id="brightness">
+                                -
+                            </strong>
+
+                        </div>
+
+
+                        <div class="progress-bar">
+
+                            <div
+                                class="progress-fill"
+                                id="brightnessBar"
+                            >
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <!-- CONTRAST -->
+
+                    <div class="quality-item">
+
+                        <div class="quality-header">
+
+                            <span>
+                                Contrast Score
+                            </span>
+
+                            <strong id="contrast">
+                                -
+                            </strong>
+
+                        </div>
+
+
+                        <div class="progress-bar">
+
+                            <div
+                                class="progress-fill"
+                                id="contrastBar"
+                            >
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <!-- ================= -->
+                    <!-- OVERALL QUALITY   -->
+                    <!-- ================= -->
+
+                    <div class="overall-quality">
+
+                        <span>
+                            Overall Quality
+                        </span>
+
+                        <strong id="qualityScore">
+                            -
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+
+    <!-- ============================= -->
+    <!-- JAVASCRIPT                    -->
+    <!-- ============================= -->
+
+    <script>
+
+
+        // =============================
+        // GET HTML ELEMENTS
+        // =============================
+
+        const form =
+            document.getElementById(
+                "uploadForm"
+            );
+
+
+        const imageInput =
+            document.getElementById(
+                "imageInput"
+            );
+
+
+        const selectedFile =
+            document.getElementById(
+                "selectedFile"
+            );
+
+
+        const detectButton =
+            document.getElementById(
+                "detectButton"
+            );
+
+
+        const loading =
+            document.getElementById(
+                "loading"
+            );
+
+
+        const resultSection =
+            document.getElementById(
+                "resultSection"
+            );
+
+
+        const resultImage =
+            document.getElementById(
+                "resultImage"
+            );
+
+
+        const faceCount =
+            document.getElementById(
+                "faceCount"
+            );
+
+
+        const imageWidth =
+            document.getElementById(
+                "imageWidth"
+            );
+
+
+        const imageHeight =
+            document.getElementById(
+                "imageHeight"
+            );
+
+
+        const imageDimensions =
+            document.getElementById(
+                "imageDimensions"
+            );
+
+
+        const facesList =
+            document.getElementById(
+                "facesList"
+            );
+
+
+        // Quality elements
+
+        const sharpness =
+            document.getElementById(
+                "sharpness"
+            );
+
+
+        const brightness =
+            document.getElementById(
+                "brightness"
+            );
+
+
+        const contrast =
+            document.getElementById(
+                "contrast"
+            );
+
+
+        const qualityScore =
+            document.getElementById(
+                "qualityScore"
+            );
+
+
+        // Progress bars
+
+        const sharpnessBar =
+            document.getElementById(
+                "sharpnessBar"
+            );
+
+
+        const brightnessBar =
+            document.getElementById(
+                "brightnessBar"
+            );
+
+
+        const contrastBar =
+            document.getElementById(
+                "contrastBar"
+            );
+
+
+
+        // =============================
+        // SHOW SELECTED FILE
+        // =============================
+
+        imageInput.addEventListener(
+            "change",
+            function () {
+
+                if (
+                    imageInput.files.length > 0
+                ) {
+
+                    const file =
+                        imageInput.files[0];
+
+
+                    selectedFile.textContent =
+                        "Selected: " +
+                        file.name;
+
+                }
+
+                else {
+
+                    selectedFile.textContent =
+                        "";
+
+                }
+
+            }
+        );
+
+
+
+        // =============================
+        // FORM SUBMISSION
+        // =============================
+
+        form.addEventListener(
+            "submit",
+            async function (event) {
+
+                event.preventDefault();
+
+
+                // Check file
+
+                if (
+                    imageInput.files.length === 0
+                ) {
+
+                    alert(
+                        "Please select an image first."
+                    );
+
+                    return;
+
+                }
+
+
+                const file =
+                    imageInput.files[0];
+
+
+                // Check file size
+                // Maximum 10 MB
+
+                if (
+                    file.size >
+                    10 * 1024 * 1024
+                ) {
+
+                    alert(
+                        "Image size must be less than 10 MB."
+                    );
+
+                    return;
+
+                }
+
+
+
+                // Create FormData
+
+                const formData =
+                    new FormData();
+
+
+                formData.append(
+                    "image",
+                    file
+                );
+
+
+
+                // Show loading
+
+                detectButton.disabled =
+                    true;
+
+
+                detectButton.textContent =
+                    "Analyzing...";
+
+
+                loading.style.display =
+                    "flex";
+
+
+                resultSection.style.display =
+                    "none";
+
+
+
+                try {
+
+                    // Send image to Flask
+
+                    const response =
+                        await fetch(
+                            "/detect",
+                            {
+                                method: "POST",
+                                body: formData
+                            }
+                        );
+
+
+
+                    // Convert response to JSON
+
+                    const data =
+                        await response.json();
+
+
+
+                    // Check for backend error
+
+                    if (
+                        !response.ok ||
+                        !data.success
+                    ) {
+
+                        throw new Error(
+                            data.error ||
+                            "Detection failed."
+                        );
+
+                    }
+
+
+
+                    // =====================
+                    // SHOW RESULT SECTION
+                    // =====================
+
+                    resultSection.style.display =
+                        "grid";
+
+
+
+                    // =====================
+                    // RESULT IMAGE
+                    // =====================
+
+                    resultImage.src =
+                        data.result_image +
+                        "?t=" +
+                        Date.now();
+
+
+
+                    // =====================
+                    // BASIC INFORMATION
+                    // =====================
+
+                    faceCount.textContent =
+                        data.faces_detected;
+
+
+                    imageWidth.textContent =
+                        data.image_width +
+                        " px";
+
+
+                    imageHeight.textContent =
+                        data.image_height +
+                        " px";
+
+
+                    imageDimensions.textContent =
+                        data.image_width +
+                        " × " +
+                        data.image_height +
+                        " px";
+
+
+
+                    // =====================
+                    // DETECTED FACES
+                    // =====================
+
+                    facesList.innerHTML =
+                        "";
+
+
+
+                    if (
+                        data.faces.length === 0
+                    ) {
+
+                        facesList.innerHTML = `
+                            
+                            <div class="no-face">
+                                No faces detected.
+                            </div>
+
+                        `;
+
+                    }
+
+                    else {
+
+                        data.faces.forEach(
+                            function (face) {
+
+                                const div =
+                                    document.createElement(
+                                        "div"
+                                    );
+
+
+                                div.className =
+                                    "face-item";
+
+
+                                div.innerHTML = `
+
+                                    <strong>
+                                        Face ${face.face_number}
+                                    </strong>
+
+                                    <span>
+                                        Position:
+                                        (${face.x}, ${face.y})
+                                    </span>
+
+                                    <span>
+                                        Size:
+                                        ${face.width}
+                                        ×
+                                        ${face.height}
+                                        px
+                                    </span>
+
+                                `;
+
+
+                                facesList.appendChild(
+                                    div
+                                );
+
+                            }
+                        );
+
+                    }
+
+
+
+                    // =====================
+                    // QUALITY INFORMATION
+                    // =====================
+
+                    if (data.quality) {
+
+                        const sharpnessValue =
+                            Number(
+                                data.quality.sharpness
+                            );
+
+
+                        const brightnessValue =
+                            Number(
+                                data.quality.brightness
+                            );
+
+
+                        const contrastValue =
+                            Number(
+                                data.quality.contrast
+                            );
+
+
+                        const overallValue =
+                            Number(
+                                data.quality.overall
+                            );
+
+
+
+                        // Text
+
+                        sharpness.textContent =
+                            sharpnessValue +
+                            "%";
+
+
+                        brightness.textContent =
+                            brightnessValue +
+                            "%";
+
+
+                        contrast.textContent =
+                            contrastValue +
+                            "%";
+
+
+                        qualityScore.textContent =
+                            overallValue +
+                            "%";
+
+
+
+                        // Progress bars
+
+                        sharpnessBar.style.width =
+                            sharpnessValue +
+                            "%";
+
+
+                        brightnessBar.style.width =
+                            brightnessValue +
+                            "%";
+
+
+                        contrastBar.style.width =
+                            contrastValue +
+                            "%";
+
+                    }
+
+                    else {
+
+                        sharpness.textContent =
+                            "-";
+
+                        brightness.textContent =
+                            "-";
+
+                        contrast.textContent =
+                            "-";
+
+                        qualityScore.textContent =
+                            "-";
+
+
+                        sharpnessBar.style.width =
+                            "0%";
+
+                        brightnessBar.style.width =
+                            "0%";
+
+                        contrastBar.style.width =
+                            "0%";
+
+                    }
+
+
+
+                    // Scroll to results
+
+                    setTimeout(
+                        function () {
+
+                            resultSection.scrollIntoView(
+                                {
+                                    behavior: "smooth",
+                                    block: "start"
+                                }
+                            );
+
+                        },
+                        100
+                    );
+
+
+                }
+
+                catch (error) {
+
+                    console.error(
+                        "Detection error:",
+                        error
+                    );
+
+
+                    alert(
+                        error.message ||
+                        "Something went wrong while analyzing the image."
+                    );
+
+                }
+
+
+                finally {
+
+                    // Restore button
+
+                    detectButton.disabled =
+                        false;
+
+
+                    detectButton.textContent =
+                        "Detect Faces";
+
+
+                    loading.style.display =
+                        "none";
+
+                }
+
+            }
+        );
+
+    </script>
+
+</body>
+
+</html>

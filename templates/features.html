@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Facial Features | FaceVision</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+    <style>
+
+        .features-page {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .feature-hero {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .feature-hero h1 {
+            margin-bottom: 10px;
+        }
+
+        .feature-hero p {
+            color: var(--text-soft);
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 25px;
+        }
+
+        .camera-card,
+        .analysis-card {
+            background: var(--card-bg, #ffffff);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+        }
+
+        .camera-container {
+            position: relative;
+            width: 100%;
+            background: #111;
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        #video {
+            width: 100%;
+            display: block;
+            transform: scaleX(-1);
+        }
+
+        #canvas {
+            display: none;
+        }
+
+        .camera-status {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 10px;
+            background: #f3f4f6;
+            text-align: center;
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        .controls button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        #startButton {
+            background: #111827;
+            color: white;
+        }
+
+        #analyzeButton {
+            background: #2563eb;
+            color: white;
+        }
+
+        #stopButton {
+            background: #e5e7eb;
+            color: #111827;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .feature-status {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            background: #f3f4f6;
+        }
+
+        .feature-status strong {
+            display: block;
+            font-size: 20px;
+            margin-top: 5px;
+        }
+
+        .feature-section {
+            margin-top: 20px;
+        }
+
+        .feature-section h3 {
+            margin-bottom: 12px;
+        }
+
+        .feature-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .feature-row:last-child {
+            border-bottom: none;
+        }
+
+        .feature-name {
+            color: var(--text-soft);
+        }
+
+        .feature-value {
+            font-weight: 600;
+        }
+
+        .landmark-count {
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .info-box {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            background: #eff6ff;
+        }
+
+        @media (max-width: 800px) {
+
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+    <!-- HEADER -->
+
+    <header class="header">
+
+        <div class="logo">
+            FaceVision
+        </div>
+
+        <div class="subtitle">
+            Face Recognition & Analysis
+        </div>
+
+    </header>
+
+
+    <!-- NAVIGATION -->
+
+    <div class="navigation-buttons">
+
+        <a href="/">
+            Face Detection
+        </a>
+
+        <a href="/register">
+            Register Face
+        </a>
+
+        <a href="/recognize">
+            Face Recognition
+        </a>
+
+        <a href="/features">
+            Facial Features
+        </a>
+
+        <a href="http://127.0.0.1:5000/live">Live Recognition</a>
+
+    </div>
+
+
+    <!-- MAIN -->
+
+    <main class="features-page">
+
+        <section class="feature-hero">
+
+            <h1>
+                Facial Feature Analysis
+            </h1>
+
+            <p>
+                Detect facial landmarks and analyze
+                the eyes, nose and mouth.
+            </p>
+
+        </section>
+
+
+        <section class="feature-grid">
+
+
+            <!-- CAMERA -->
+
+            <div class="camera-card">
+
+                <h2>
+                    Live Camera
+                </h2>
+
+                <br>
+
+                <div class="camera-container">
+
+                    <video
+                        id="video"
+                        autoplay
+                        playsinline
+                    ></video>
+
+                    <canvas id="canvas"></canvas>
+
+                </div>
+
+
+                <div
+                    class="camera-status"
+                    id="cameraStatus"
+                >
+                    Camera is stopped.
+                </div>
+
+
+                <div class="controls">
+
+                    <button
+                        id="startButton"
+                    >
+                        Start Camera
+                    </button>
+
+                    <button
+                        id="analyzeButton"
+                        disabled
+                    >
+                        Analyze Face
+                    </button>
+
+                    <button
+                        id="stopButton"
+                        disabled
+                    >
+                        Stop
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- ANALYSIS -->
+
+            <div class="analysis-card">
+
+                <div class="feature-status">
+
+                    Detection Status
+
+                    <strong id="detectionStatus">
+                        Waiting
+                    </strong>
+
+                </div>
+
+
+                <div class="feature-section">
+
+                    <h3>
+                        Landmarks
+                    </h3>
+
+                    <div class="feature-row">
+
+                        <span class="feature-name">
+                            Detected points
+                        </span>
+
+                        <span
+                            class="feature-value"
+                            id="landmarkCount"
+                        >
+                            -
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <div class="feature-section">
+
+                    <h3>
+                        👁 Eye Features
+                    </h3>
+
+                    <div
+                        id="eyeFeatures"
+                    ></div>
+
+                </div>
+
+
+                <div class="feature-section">
+
+                    <h3>
+                        👃 Nose Features
+                    </h3>
+
+                    <div
+                        id="noseFeatures"
+                    ></div>
+
+                </div>
+
+
+                <div class="feature-section">
+
+                    <h3>
+                        👄 Mouth Features
+                    </h3>
+
+                    <div
+                        id="mouthFeatures"
+                    ></div>
+
+                </div>
+
+
+            
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+<script>
+
+    const video =
+        document.getElementById("video");
+
+    const canvas =
+        document.getElementById("canvas");
+
+    const startButton =
+        document.getElementById("startButton");
+
+    const analyzeButton =
+        document.getElementById("analyzeButton");
+
+    const stopButton =
+        document.getElementById("stopButton");
+
+    const cameraStatus =
+        document.getElementById("cameraStatus");
+
+    const detectionStatus =
+        document.getElementById("detectionStatus");
+
+    const landmarkCount =
+        document.getElementById("landmarkCount");
+
+    const eyeFeatures =
+        document.getElementById("eyeFeatures");
+
+    const noseFeatures =
+        document.getElementById("noseFeatures");
+
+    const mouthFeatures =
+        document.getElementById("mouthFeatures");
+
+
+    let stream = null;
+
+
+    // -----------------------------------
+    // START CAMERA
+    // -----------------------------------
+
+    startButton.addEventListener(
+        "click",
+        async function () {
+
+            try {
+
+                stream =
+                    await navigator.mediaDevices
+                        .getUserMedia({
+                            video: true,
+                            audio: false
+                        });
+
+                video.srcObject =
+                    stream;
+
+                cameraStatus.textContent =
+                    "Camera is running.";
+
+                startButton.disabled =
+                    true;
+
+                analyzeButton.disabled =
+                    false;
+
+                stopButton.disabled =
+                    false;
+
+            }
+
+            catch (error) {
+
+                console.error(error);
+
+                cameraStatus.textContent =
+                    "Unable to access camera.";
+
+                alert(
+                    "Camera access was denied or unavailable."
+                );
+
+            }
+
+        }
+    );
+
+
+    // -----------------------------------
+    // STOP CAMERA
+    // -----------------------------------
+
+    stopButton.addEventListener(
+        "click",
+        function () {
+
+            if (stream) {
+
+                stream.getTracks().forEach(
+                    track => track.stop()
+                );
+
+                stream = null;
+
+            }
+
+            video.srcObject = null;
+
+            cameraStatus.textContent =
+                "Camera is stopped.";
+
+            startButton.disabled =
+                false;
+
+            analyzeButton.disabled =
+                true;
+
+            stopButton.disabled =
+                true;
+
+        }
+    );
+
+
+    // -----------------------------------
+    // ANALYZE FRAME
+    // -----------------------------------
+
+    analyzeButton.addEventListener(
+        "click",
+        async function () {
+
+            if (!stream) {
+                return;
+            }
+
+
+            detectionStatus.textContent =
+                "Analyzing...";
+
+
+            const width =
+                video.videoWidth;
+
+            const height =
+                video.videoHeight;
+
+
+            canvas.width =
+                width;
+
+            canvas.height =
+                height;
+
+
+            const context =
+                canvas.getContext("2d");
+
+
+            context.drawImage(
+                video,
+                0,
+                0,
+                width,
+                height
+            );
+
+
+            const blob =
+                await new Promise(
+                    resolve =>
+                        canvas.toBlob(
+                            resolve,
+                            "image/jpeg",
+                            0.9
+                        )
+                );
+
+
+            const formData =
+                new FormData();
+
+
+            formData.append(
+                "image",
+                blob,
+                "camera.jpg"
+            );
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        "/analyze-features",
+                        {
+                            method: "POST",
+                            body: formData
+                        }
+                    );
+
+
+                const data =
+                    await response.json();
+
+
+                if (
+                    !response.ok ||
+                    !data.success
+                ) {
+
+                    throw new Error(
+                        data.error ||
+                        "Feature analysis failed."
+                    );
+
+                }
+
+
+                // --------------------------------
+                // STATUS
+                // --------------------------------
+
+                detectionStatus.textContent =
+                    "Face Detected";
+
+
+                landmarkCount.textContent =
+                    data.landmark_count;
+
+
+                // --------------------------------
+                // DISPLAY FEATURES
+                // --------------------------------
+
+                displayFeature(
+                    eyeFeatures,
+                    "Left eye width",
+                    data.features.left_eye_width
+                );
+
+                displayFeature(
+                    eyeFeatures,
+                    "Right eye width",
+                    data.features.right_eye_width
+                );
+
+                displayFeature(
+                    eyeFeatures,
+                    "Left eye height",
+                    data.features.left_eye_height
+                );
+
+                displayFeature(
+                    eyeFeatures,
+                    "Right eye height",
+                    data.features.right_eye_height
+                );
+
+                displayFeature(
+                    eyeFeatures,
+                    "Eye-to-eye distance",
+                    data.features.eye_to_eye
+                );
+
+
+                displayFeature(
+                    noseFeatures,
+                    "Nose width",
+                    data.features.nose_width
+                );
+
+                displayFeature(
+                    noseFeatures,
+                    "Nose length",
+                    data.features.nose_length
+                );
+
+
+                displayFeature(
+                    mouthFeatures,
+                    "Mouth width",
+                    data.features.mouth_width
+                );
+
+                displayFeature(
+                    mouthFeatures,
+                    "Mouth height",
+                    data.features.mouth_height
+                );
+
+            }
+
+            catch (error) {
+
+                console.error(error);
+
+                detectionStatus.textContent =
+                    "Analysis failed";
+
+                alert(error.message);
+
+            }
+
+        }
+    );
+
+
+    // -----------------------------------
+    // DISPLAY FEATURE
+    // -----------------------------------
+
+    function displayFeature(
+        container,
+        name,
+        value
+    ) {
+
+        const row =
+            document.createElement("div");
+
+        row.className =
+            "feature-row";
+
+
+        const nameElement =
+            document.createElement("span");
+
+        nameElement.className =
+            "feature-name";
+
+        nameElement.textContent =
+            name;
+
+
+        const valueElement =
+            document.createElement("span");
+
+        valueElement.className =
+            "feature-value";
+
+        valueElement.textContent =
+            Number(value).toFixed(4);
+
+
+        row.appendChild(
+            nameElement
+        );
+
+        row.appendChild(
+            valueElement
+        );
+
+
+        container.appendChild(
+            row
+        );
+
+    }
+
+</script>
+
+</body>
+
+</html>

@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Live Recognition - FaceVision</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f7fb;
+            color: #222;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: #ffffff;
+            padding: 18px 40px;
+            border-bottom: 1px solid #ddd;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .back-btn {
+            text-decoration: none;
+            color: #333;
+            padding: 9px 16px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            background: #fff;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+            text-align: center;
+        }
+
+        h1 {
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .camera-box {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            display: inline-block;
+        }
+
+        video {
+            width: 720px;
+            max-width: 100%;
+            border-radius: 10px;
+            background: #111;
+            display: block;
+        }
+
+        .controls {
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 12px 22px;
+            border: none;
+            border-radius: 7px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        #startBtn {
+            background: #2563eb;
+            color: white;
+        }
+
+        #stopBtn {
+            background: #dc2626;
+            color: white;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .status {
+            margin-top: 20px;
+            font-size: 16px;
+            color: #555;
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 15px 20px;
+            }
+
+            .container {
+                margin-top: 25px;
+            }
+
+            video {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="navbar">
+        <div class="logo">FaceVision</div>
+
+        <a href="/" class="back-btn">← Back</a>
+    </div>
+
+    <div class="container">
+
+        <h1>Live Face Recognition</h1>
+
+        <p class="subtitle">
+            Allow camera access to start real-time face recognition.
+        </p>
+
+        <div class="camera-box">
+
+    <video id="video" autoplay playsinline></video>
+
+    <!-- Canvas used to capture frames -->
+    <canvas id="canvas" style="display: none;"></canvas>
+
+    <div class="controls">
+
+        <button id="startBtn">
+            Start Camera
+        </button>
+
+        <button id="stopBtn" disabled>
+            Stop Camera
+        </button>
+
+        <button id="recognizeBtn" disabled>
+            Recognize Face
+        </button>
+
+    </div>
+
+    <div class="status" id="status">
+        Camera is currently stopped.
+    </div>
+
+    <div id="result" style="margin-top: 15px; font-size: 18px;"></div>
+
+</div>
+
+    </div>
+
+    
+
+       <script>
+
+    const video = document.getElementById("video");
+    const canvas = document.getElementById("canvas");
+
+    const startBtn = document.getElementById("startBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const recognizeBtn = document.getElementById("recognizeBtn");
+
+    const status = document.getElementById("status");
+    const result = document.getElementById("result");
+
+    let stream = null;
+
+
+    // =========================
+    // START CAMERA
+    // =========================
+
+    startBtn.addEventListener("click", async () => {
+
+        try {
+
+            stream = await navigator.mediaDevices.getUserMedia({
+                video: true,
+                audio: false
+            });
+
+            video.srcObject = stream;
+
+            startBtn.disabled = true;
+            stopBtn.disabled = false;
+            recognizeBtn.disabled = false;
+
+            status.textContent = "Camera is running.";
+            result.textContent = "";
+
+        } catch (error) {
+
+            console.error("Camera error:", error);
+
+            status.textContent =
+                "Unable to access camera. Please allow camera permission.";
+        }
+
+    });
+
+
+    // =========================
+    // RECOGNIZE ONE FRAME
+    // =========================
+
+    recognizeBtn.addEventListener("click", async () => {
+
+        if (!stream) {
+            return;
+        }
+
+        status.textContent = "Analyzing face...";
+        result.textContent = "";
+
+        // Set canvas size to video size
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+
+        // Draw current video frame onto canvas
+        const context = canvas.getContext("2d");
+
+        context.drawImage(
+            video,
+            0,
+            0,
+            canvas.width,
+            canvas.height
+        );
+
+        // Convert frame to JPEG
+        canvas.toBlob(async (blob) => {
+
+            const formData = new FormData();
+
+            formData.append("image", blob, "camera.jpg");
+
+            try {
+
+                const response = await fetch("/recognize-live", {
+                    method: "POST",
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+
+    if (data.faces_detected === 0) {
+
+        result.textContent = "No face detected.";
+
+    } else {
+
+        const face = data.results[0];
+
+        result.textContent =
+            "Result: " + face.name +
+            " | Distance: " + face.distance +
+            " | Score: " + face.match_score;
+
+    }
+
+    status.textContent = "Recognition complete.";
+
+} else {
+
+    result.textContent = "Result: Unknown";
+
+    status.textContent =
+        data.message || "No match found.";
+}
+
+            } catch (error) {
+
+                console.error("Recognition error:", error);
+
+                status.textContent =
+                    "Error connecting to the recognition server.";
+
+            }
+
+        }, "image/jpeg");
+
+    });
+
+
+    // =========================
+    // STOP CAMERA
+    // =========================
+
+    stopBtn.addEventListener("click", () => {
+
+        if (stream) {
+
+            stream.getTracks().forEach(track => {
+                track.stop();
+            });
+
+            video.srcObject = null;
+            stream = null;
+        }
+
+        startBtn.disabled = false;
+        stopBtn.disabled = true;
+        recognizeBtn.disabled = true;
+
+        status.textContent = "Camera is currently stopped.";
+        result.textContent = "";
+
+    });
+
+</script>
+
+    
+
+</body>
+</html>

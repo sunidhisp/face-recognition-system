@@ -1,0 +1,889 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f5f7fb;
+    color: #1f2937;
+}
+
+.header {
+    height: 70px;
+    background: #ffffff;
+    border-bottom: 1px solid #e5e7eb;
+
+    display: flex;
+    align-items: center;
+
+    padding: 0 40px;
+
+    gap: 20px;
+}
+
+.logo {
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.subtitle {
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 50px 25px;
+}
+
+.hero {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.hero h1 {
+    font-size: 36px;
+    margin-bottom: 10px;
+}
+
+.hero p {
+    color: #6b7280;
+}
+
+.upload-card {
+    background: white;
+    border-radius: 16px;
+    padding: 35px;
+
+    box-shadow:
+        0 8px 30px rgba(0, 0, 0, 0.06);
+
+    max-width: 650px;
+    margin: auto;
+}
+
+.upload-area {
+    border: 2px dashed #cbd5e1;
+    border-radius: 12px;
+
+    padding: 50px 20px;
+
+    text-align: center;
+}
+
+.upload-area input {
+    display: none;
+}
+
+.upload-area label {
+    cursor: pointer;
+}
+
+.upload-icon {
+    font-size: 45px;
+    margin-bottom: 15px;
+}
+
+.upload-area h3 {
+    margin-bottom: 8px;
+}
+
+.upload-area p {
+    color: #6b7280;
+    font-size: 14px;
+}
+
+button {
+    width: 100%;
+
+    margin-top: 25px;
+
+    padding: 14px;
+
+    border: none;
+    border-radius: 10px;
+
+    background: #111827;
+    color: white;
+
+    font-size: 15px;
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+button:hover {
+    opacity: 0.9;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.result-section {
+    margin-top: 40px;
+
+    grid-template-columns:
+        1.5fr 1fr;
+
+    gap: 25px;
+}
+
+.result-image-container,
+.report-card {
+    background: white;
+
+    border-radius: 16px;
+
+    padding: 25px;
+
+    box-shadow:
+        0 8px 30px rgba(0, 0, 0, 0.06);
+}
+
+.result-image-container h2,
+.report-card h2 {
+    margin-bottom: 20px;
+}
+
+.result-image-container img {
+    width: 100%;
+    max-height: 600px;
+
+    object-fit: contain;
+
+    border-radius: 10px;
+
+    background: #111827;
+}
+
+.stat {
+    display: flex;
+    justify-content: space-between;
+
+    padding: 15px 0;
+
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.stat span {
+    color: #6b7280;
+}
+
+.stat strong {
+    font-weight: 700;
+}
+
+.faces-list {
+    margin-top: 25px;
+}
+
+.faces-list h3 {
+    margin-bottom: 15px;
+}
+
+.face-item {
+    display: flex;
+    flex-direction: column;
+
+    gap: 5px;
+
+    background: #f8fafc;
+
+    border-radius: 10px;
+
+    padding: 15px;
+
+    margin-bottom: 10px;
+}
+
+.face-item span {
+    color: #64748b;
+    font-size: 13px;
+}
+
+
+@media (max-width: 800px) {
+
+    .result-section {
+        grid-template-columns: 1fr;
+    }
+
+    .header {
+        padding: 0 20px;
+    }
+
+    .subtitle {
+        display: none;
+    }
+
+    .container {
+        padding: 30px 15px;
+    }
+
+}
+
+
+/* ============================= */
+/* IMAGE QUALITY                 */
+/* ============================= */
+
+.quality-section {
+    margin-top: 28px;
+    padding-top: 22px;
+
+    border-top: 1px solid #e5e7eb;
+}
+
+.quality-section h3 {
+    font-size: 16px;
+    margin-bottom: 20px;
+}
+
+
+.quality-item {
+    margin-bottom: 18px;
+}
+
+
+.quality-header {
+    display: flex;
+    justify-content: space-between;
+
+    margin-bottom: 7px;
+
+    font-size: 13px;
+}
+
+
+.quality-header span {
+    color: #64748b;
+}
+
+
+.quality-header strong {
+    color: #111827;
+}
+
+
+.progress-bar {
+    width: 100%;
+    height: 8px;
+
+    background: #e5e7eb;
+
+    border-radius: 20px;
+
+    overflow: hidden;
+}
+
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+
+    border-radius: 20px;
+
+    background: #111827;
+
+    transition:
+        width 0.5s ease;
+}
+
+
+.overall-quality {
+    margin-top: 25px;
+
+    padding: 16px;
+
+    border-radius: 10px;
+
+    background: #f8fafc;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+}
+
+
+.overall-quality span {
+    font-size: 14px;
+
+    color: #475569;
+}
+
+
+.overall-quality strong {
+    font-size: 20px;
+
+    color: #111827;
+}
+
+
+/* ============================= */
+/* FORM                           */
+/* ============================= */
+
+.form-group {
+    margin-bottom: 25px;
+}
+
+.form-group label {
+    display: block;
+
+    margin-bottom: 8px;
+
+    font-size: 14px;
+
+    font-weight: 600;
+}
+
+.form-group input {
+    width: 100%;
+
+    padding: 13px 14px;
+
+    border: 1px solid #d1d5db;
+
+    border-radius: 9px;
+
+    font-size: 14px;
+
+    outline: none;
+}
+
+.form-group input:focus {
+    border-color: #64748b;
+}
+
+
+.selected-file {
+    margin-top: 15px;
+
+    font-size: 13px;
+
+    color: #64748b;
+
+    text-align: center;
+}
+
+
+.message {
+    max-width: 650px;
+
+    margin: 20px auto;
+
+    text-align: center;
+
+    font-size: 14px;
+
+    font-weight: 600;
+}
+
+
+.navigation-buttons {
+    display: flex;
+
+    justify-content: center;
+
+    gap: 12px;
+
+    margin-bottom: 30px;
+}
+
+
+.navigation-buttons a {
+    text-decoration: none;
+
+    padding: 10px 18px;
+
+    border-radius: 8px;
+
+    background: #111827;
+
+    color: white;
+
+    font-size: 14px;
+
+    font-weight: 600;
+}
+
+
+.navigation-buttons a:hover {
+    opacity: 0.9;
+}
+
+
+/* =========================================
+   FACE RECOGNITION PAGE
+   ========================================= */
+
+.main-container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 55px 20px 70px;
+}
+
+
+/* =========================================
+   NAVIGATION
+   ========================================= */
+
+.navigation-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+
+    margin-top: 18px;
+    margin-bottom: 45px;
+}
+
+.navigation-buttons a {
+    text-decoration: none;
+
+    padding: 10px 18px;
+
+    border-radius: 8px;
+
+    background: #111827;
+    color: white;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    transition: opacity 0.2s ease;
+}
+
+.navigation-buttons a:hover {
+    opacity: 0.9;
+}
+
+
+/* =========================================
+   SECTION HEADINGS
+   ========================================= */
+
+.section-title {
+    margin: 0 0 8px;
+
+    font-size: 18px;
+
+    color: #111827;
+}
+
+.section-description {
+    margin: 0 0 20px;
+
+    color: #64748b;
+
+    font-size: 14px;
+}
+
+
+/* =========================================
+   RECOGNITION MODEL CARD
+   ========================================= */
+
+.main-container .upload-card {
+    max-width: 650px;
+
+    padding: 30px 38px;
+
+    margin-left: auto;
+    margin-right: auto;
+
+    background: white;
+
+    border-radius: 16px;
+
+    box-shadow:
+        0 8px 30px rgba(0, 0, 0, 0.06);
+}
+
+
+/* Space BETWEEN the two cards */
+
+.main-container .upload-card + .upload-card {
+    margin-top: 25px;
+}
+
+
+/* Training button */
+
+.primary-button {
+    width: 100%;
+
+    padding: 13px 18px;
+
+    border: none;
+
+    border-radius: 9px;
+
+    background: #111827;
+
+    color: white;
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    margin-top: 0;
+}
+
+.primary-button:hover {
+    opacity: 0.92;
+}
+
+.primary-button:disabled {
+    opacity: 0.6;
+
+    cursor: not-allowed;
+}
+
+
+/* Training message */
+
+.main-container #trainMessage {
+    margin-top: 14px;
+
+    text-align: center;
+
+    font-size: 13px;
+
+    color: #475569;
+}
+
+
+/* =========================================
+   UPLOAD AREA
+   ========================================= */
+
+.main-container .upload-area {
+    border: 2px dashed #cbd5e1;
+
+    border-radius: 12px;
+
+    height: 180px;
+
+    padding: 35px 20px;
+
+    text-align: center;
+
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: center;
+
+    align-items: center;
+}
+
+
+.main-container .upload-area input {
+    display: none;
+}
+
+
+.main-container .upload-area label {
+    cursor: pointer;
+}
+
+
+.main-container .upload-icon {
+    font-size: 42px;
+
+    margin-bottom: 10px;
+}
+
+
+.main-container .upload-area h3 {
+    margin-bottom: 7px;
+}
+
+
+.main-container .upload-area p {
+    color: #6b7280;
+
+    font-size: 14px;
+}
+
+
+/* Selected filename */
+
+.main-container .selected-file {
+    margin-top: 12px;
+
+    margin-bottom: 16px;
+
+    text-align: center;
+
+    font-size: 13px;
+
+    color: #64748b;
+}
+
+
+/* =========================================
+   RESULTS
+   ========================================= */
+
+.results-section {
+    margin-top: 35px;
+}
+
+
+.result-card,
+.report-card {
+    background: white;
+
+    border-radius: 14px;
+
+    padding: 24px;
+
+    margin-bottom: 20px;
+
+    box-shadow:
+        0 8px 25px rgba(15, 23, 42, 0.06);
+}
+
+
+.result-card h2,
+.report-card h2 {
+    margin: 0 0 18px;
+
+    font-size: 17px;
+
+    color: #111827;
+}
+
+
+.result-card img {
+    display: block;
+
+    width: 100%;
+
+    max-height: 600px;
+
+    object-fit: contain;
+
+    border-radius: 10px;
+
+    background: #f8fafc;
+}
+
+
+/* =========================================
+   RECOGNITION REPORT
+   ========================================= */
+
+.recognition-item {
+    border: 1px solid #e5e7eb;
+
+    border-radius: 10px;
+
+    padding: 18px;
+
+    margin-bottom: 12px;
+
+    background: #f8fafc;
+}
+
+
+.recognition-header {
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    margin-bottom: 15px;
+}
+
+
+.recognition-header strong {
+    font-size: 14px;
+
+    color: #111827;
+}
+
+
+.recognition-header span {
+    padding: 5px 10px;
+
+    border-radius: 20px;
+
+    font-size: 11px;
+
+    font-weight: 700;
+}
+
+
+.recognition-header .match {
+    background: #dcfce7;
+
+    color: #166534;
+}
+
+
+.recognition-header .unknown {
+    background: #fee2e2;
+
+    color: #991b1b;
+}
+
+
+.recognition-row {
+    display: flex;
+
+    justify-content: space-between;
+
+    padding: 9px 0;
+
+    border-top: 1px solid #e5e7eb;
+
+    font-size: 13px;
+}
+
+
+.recognition-row span {
+    color: #64748b;
+}
+
+
+.recognition-row strong {
+    color: #111827;
+}
+
+
+/* =========================================
+   MOBILE
+   ========================================= */
+
+@media (max-width: 800px) {
+
+    .navigation-buttons {
+        flex-wrap: wrap;
+
+        margin-top: 20px;
+
+        margin-bottom: 35px;
+    }
+
+
+    .main-container {
+        padding: 35px 15px 60px;
+    }
+
+
+    .main-container .upload-card {
+        padding: 25px 22px;
+    }
+
+}
+
+
+
+/* =========================================
+   MANAGE FACE SAMPLES
+   ========================================= */
+
+.manage-samples {
+    margin-top: 30px;
+}
+
+
+#userSelect {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 9px;
+    background: white;
+    font-size: 14px;
+    color: #111827;
+    outline: none;
+}
+
+
+#userSelect:focus {
+    border-color: #64748b;
+}
+
+
+#sampleCount {
+    margin-bottom: 18px;
+    font-size: 13px;
+    color: #64748b;
+}
+
+
+.samples-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fill, minmax(180px, 1fr));
+    gap: 15px;
+}
+
+
+.sample-card {
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 10px;
+    background: #f8fafc;
+}
+
+
+.sample-card img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 7px;
+    display: block;
+}
+
+
+.sample-info {
+    padding-top: 10px;
+}
+
+
+.sample-info span {
+    display: block;
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 8px;
+}
+
+
+.delete-sample-button {
+    width: 100%;
+    padding: 8px;
+    border: none;
+    border-radius: 7px;
+    background: #fee2e2;
+    color: #991b1b;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+
+.delete-sample-button:hover {
+    background: #fecaca;
+}
+
+
+.no-samples {
+    text-align: center;
+    padding: 20px;
+    color: #64748b;
+    font-size: 13px;
+}
+
